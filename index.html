@@ -43,13 +43,16 @@
         </div>
 
         <div class="actions settings-actions">
-          <button id="settings-reset-btn" class="secondary" type="button">Clear saved settings</button>
+          <button id="settings-reset-btn" class="secondary" type="button">Clear all settings</button>
         </div>
       </div>
 
       <div class="settings-grid">
         <div class="field">
-          <label for="excluded-issue-ids">Excluded issue IDs</label>
+          <div class="field-head">
+            <label for="excluded-issue-ids">Excluded issue IDs</label>
+            <button id="clear-excluded-btn" class="secondary field-clear" type="button">Clear</button>
+          </div>
           <textarea id="excluded-issue-ids" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off"
             placeholder="ISSUE-123&#10;ISSUE-456"></textarea>
           <p class="help">Leave blank to disable exclusions. You can also use one key per line, commas, or a JSON array.
@@ -57,7 +60,10 @@
         </div>
 
         <div class="field">
-          <label for="activity-overrides">Activity overrides</label>
+          <div class="field-head">
+            <label for="activity-overrides">Activity overrides</label>
+            <button id="clear-overrides-btn" class="secondary field-clear" type="button">Clear</button>
+          </div>
           <textarea id="activity-overrides" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off"
             placeholder="ISSUE-123 = Meetings&#10;ISSUE-456 = Coding"></textarea>
           <p class="help">Leave blank if you do not need overrides. Use <code>ISSUE-123 = Type</code> or a JSON object.

@@ -79,6 +79,8 @@ const downloadBtn = document.getElementById("download-btn");
 const clearBtn = document.getElementById("clear-btn");
 const excludedIssueIdsInput = document.getElementById("excluded-issue-ids");
 const activityOverridesInput = document.getElementById("activity-overrides");
+const clearExcludedBtn = document.getElementById("clear-excluded-btn");
+const clearOverridesBtn = document.getElementById("clear-overrides-btn");
 const resetSettingsBtn = document.getElementById("settings-reset-btn");
 const selectedFile = document.getElementById("selected-file");
 const preview = document.getElementById("preview");
@@ -234,6 +236,32 @@ function saveSettings(settings) {
   }
 }
 
+function readSettingsFromInputs() {
+  return {
+    excludedIssueIdsText: excludedIssueIdsInput ? excludedIssueIdsInput.value : "",
+    activityOverridesText: activityOverridesInput ? activityOverridesInput.value : "",
+  };
+}
+
+function persistSettingsState() {
+  state.config = buildConfig(state.settings);
+
+  const hasSavedValue =
+    Boolean(normalizeText(state.settings.excludedIssueIdsText)) ||
+    Boolean(normalizeText(state.settings.activityOverridesText));
+
+  try {
+    if (!hasSavedValue) {
+      localStorage.removeItem(SETTINGS_STORAGE_KEY);
+      return;
+    }
+
+    saveSettings(state.settings);
+  } catch {
+    // Ignore storage failures so processing still works.
+  }
+}
+
 function syncSettingsInputs() {
   if (excludedIssueIdsInput) {
     excludedIssueIdsInput.value = state.settings.excludedIssueIdsText;
@@ -244,23 +272,31 @@ function syncSettingsInputs() {
 }
 
 function persistSettingsFromInputs() {
-  state.settings = {
-    excludedIssueIdsText: excludedIssueIdsInput ? excludedIssueIdsInput.value : "",
-    activityOverridesText: activityOverridesInput ? activityOverridesInput.value : "",
-  };
-  state.config = buildConfig(state.settings);
-  saveSettings(state.settings);
+  state.settings = readSettingsFromInputs();
+  persistSettingsState();
 }
 
 function clearSavedSettings() {
   state.settings = createEmptySettings();
-  state.config = buildConfig(state.settings);
   syncSettingsInputs();
-  try {
-    localStorage.removeItem(SETTINGS_STORAGE_KEY);
-  } catch {
-    // Ignore storage failures so processing still works.
+  persistSettingsState();
+}
+
+function clearSettingsField(fieldName, inputElement, confirmationMessage, successMessage) {
+  const confirmed = window.confirm(confirmationMessage);
+  if (!confirmed) {
+    return;
   }
+
+  state.settings = readSettingsFromInputs();
+  state.settings[fieldName] = "";
+
+  if (inputElement) {
+    inputElement.value = "";
+  }
+
+  persistSettingsState();
+  setStatus(successMessage, "ok");
 }
 
 state.config = buildConfig(state.settings);
@@ -748,9 +784,31 @@ downloadBtn.addEventListener("click", () => {
 clearBtn.addEventListener("click", clearSelection);
 excludedIssueIdsInput.addEventListener("input", persistSettingsFromInputs);
 activityOverridesInput.addEventListener("input", persistSettingsFromInputs);
+clearExcludedBtn.addEventListener("click", () => {
+  clearSettingsField(
+    "excludedIssueIdsText",
+    excludedIssueIdsInput,
+    "Clear excluded issue IDs? This will remove the saved value from this browser.",
+    "Excluded issue IDs cleared."
+  );
+});
+clearOverridesBtn.addEventListener("click", () => {
+  clearSettingsField(
+    "activityOverridesText",
+    activityOverridesInput,
+    "Clear activity overrides? This will remove the saved value from this browser.",
+    "Activity overrides cleared."
+  );
+});
 resetSettingsBtn.addEventListener("click", () => {
+  const confirmed = window.confirm(
+    "Clear all saved settings? This will remove both excluded issue IDs and activity overrides stored in this browser."
+  );
+  if (!confirmed) {
+    return;
+  }
   clearSavedSettings();
-  setStatus("Saved settings cleared.", "ok");
+  setStatus("All saved settings cleared.", "ok");
 });
 
 if (!window.XLSX) {

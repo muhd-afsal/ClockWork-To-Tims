@@ -94,6 +94,13 @@ h2 {
   gap: 8px;
 }
 
+.field-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
 .field label {
   font-weight: 700;
   font-size: 0.95rem;
@@ -124,6 +131,14 @@ textarea {
 
 textarea::placeholder {
   color: rgba(159, 176, 200, 0.65);
+}
+
+.field-clear {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  line-height: 1;
 }
 
 .actions {
@@ -287,6 +302,15 @@ code {
 
   button {
     width: 100%;
+  }
+
+  .field-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .field-clear {
+    width: auto;
   }
 }
 
