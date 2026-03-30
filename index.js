@@ -947,24 +947,12 @@ if (confirmDialog) {
     event.preventDefault();
     closeConfirmDialog(false);
   });
-
-  confirmDialog.addEventListener("click", (event) => {
-    if (event.target === confirmDialog) {
-      closeConfirmDialog(false);
-    }
-  });
 }
 
 if (settingsDialog) {
   settingsDialog.addEventListener("cancel", (event) => {
     event.preventDefault();
     closeSettingsDialog();
-  });
-
-  settingsDialog.addEventListener("click", (event) => {
-    if (event.target === settingsDialog) {
-      closeSettingsDialog();
-    }
   });
 }
 
