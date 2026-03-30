@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TIMS CSV Parser</title>
+  <link rel="stylesheet" href="import-csv-parser.css">
+</head>
+<body>
+  <main class="app">
+    <section class="card">
+      <p class="eyebrow">TIMS CSV Parser</p>
+      <h1>Convert one Excel worklog file to CSV</h1>
+      <p class="subtitle">
+        Pick a single <code>.xlsx</code> file, process it in the browser, and download the converted CSV.
+      </p>
+
+      <div class="controls">
+        <div class="field">
+          <label for="file-input">Excel file</label>
+          <input id="file-input" type="file" accept=".xlsx">
+        </div>
+
+        <div class="actions">
+          <button id="process-btn" class="primary" type="button">Process file</button>
+          <button id="download-btn" class="secondary" type="button" disabled>Download CSV</button>
+          <button id="clear-btn" class="ghost" type="button">Clear</button>
+        </div>
+
+        <p class="selected-file" id="selected-file">No file selected.</p>
+        <p class="status" id="status">Ready.</p>
+      </div>
+    </section>
+
+    <section class="card preview">
+      <div class="preview-head">
+        <div>
+          <h2>Preview</h2>
+          <p class="muted">First rows of the generated CSV.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="preview">
+        <div class="empty">Run the parser to see output here.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="import-csv-parser.js" defer></script>
+</body>
+</html>
