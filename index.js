@@ -30,44 +30,16 @@ const SOURCE_COLUMNS = {
   parent_summary: ["Parent Summary"],
 };
 
-const CONFIG = {
+const SETTINGS_STORAGE_KEY = "tims-import-parser-settings";
+
+const STATIC_CONFIG = {
   projectNameOverrides: {
     FizioTracker: "FizioTrackr",
   },
-  excludedIssueIds: new Set(["FIZ-275", "FIZ-267"]),
   commentWorkTypeMap: {
     task: "Task",
     subtask: "Task",
     bug: "Bug",
-  },
-  activityOverrides: {
-    "FIZ-258": "Meetings",
-    "FIZ-546": "Documentation",
-    "FIZ-547": "Coding",
-    "FIZ-549": "Documentation",
-    "FIZ-559": "Documentation",
-    "FIZ-561": "Design",
-    "FIZ-563": "Design",
-    "FIZ-564": "Documentation",
-    "FIZ-565": "Documentation",
-    "FIZ-566": "Documentation",
-    "FIZ-567": "Documentation",
-    "FIZ-582": "Meetings",
-    "FIZ-558": "Documentation",
-    "FIZ-570": "Documentation",
-    "FIZ-557": "Documentation",
-    "FIZ-575": "Documentation",
-    "FIZ-576": "Design",
-    "FIZ-577": "Coding",
-    "FIZ-560": "Documentation",
-    "FIZ-569": "Documentation",
-    "FIZ-562": "Design",
-    "FIZ-580": "Coding",
-    "FIZ-584": "Coding",
-    "FIZ-589": "Documentation",
-    "FIZ-586": "Documentation",
-    "FIZ-590": "Coding",
-    "FIZ-591": "Analysis",
   },
   typeLabels: [
     "Coding",
@@ -78,16 +50,28 @@ const CONFIG = {
   ],
 };
 
+function createEmptySettings() {
+  return {
+    excludedIssueIdsText: "",
+    activityOverridesText: "",
+  };
+}
+
 const state = {
   csvText: "",
   outputRows: [],
   fileName: "",
+  settings: loadSettings(),
+  config: null,
 };
 
 const fileInput = document.getElementById("file-input");
 const processBtn = document.getElementById("process-btn");
 const downloadBtn = document.getElementById("download-btn");
 const clearBtn = document.getElementById("clear-btn");
+const excludedIssueIdsInput = document.getElementById("excluded-issue-ids");
+const activityOverridesInput = document.getElementById("activity-overrides");
+const resetSettingsBtn = document.getElementById("settings-reset-btn");
 const selectedFile = document.getElementById("selected-file");
 const preview = document.getElementById("preview");
 const status = document.getElementById("status");
@@ -121,6 +105,158 @@ function firstNonEmpty(row, aliases) {
 function compactText(value) {
   return normalizeText(value).toLowerCase().replace(/[^a-z0-9]/g, "");
 }
+
+function normalizeIssueKey(value) {
+  return normalizeText(value).toUpperCase();
+}
+
+function splitSettingItems(text) {
+  return normalizeText(text)
+    .split(/[\n,]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function parseExcludedIssueIds(text) {
+  const raw = normalizeText(text);
+  if (!raw) {
+    return new Set();
+  }
+
+  if (raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return new Set(parsed.map(normalizeIssueKey).filter(Boolean));
+      }
+    } catch {
+      // Fall back to the text format below.
+    }
+  }
+
+  return new Set(splitSettingItems(raw).map(normalizeIssueKey).filter(Boolean));
+}
+
+function parseActivityOverrides(text) {
+  const raw = normalizeText(text);
+  const overrides = {};
+  if (!raw) {
+    return overrides;
+  }
+
+  if (raw.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        for (const [key, value] of Object.entries(parsed)) {
+          const issueKey = normalizeIssueKey(key);
+          const type = normalizeText(value);
+          if (issueKey && type) {
+            overrides[issueKey] = type;
+          }
+        }
+        return overrides;
+      }
+    } catch {
+      // Fall back to the text format below.
+    }
+  }
+
+  for (const line of raw.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) {
+      continue;
+    }
+
+    const match = trimmed.match(/^([^:=]+?)\s*(?:=|:)\s*(.+)$/);
+    if (!match) {
+      continue;
+    }
+
+    const issueKey = normalizeIssueKey(match[1]);
+    const type = normalizeText(match[2]);
+    if (issueKey && type) {
+      overrides[issueKey] = type;
+    }
+  }
+
+  return overrides;
+}
+
+function buildConfig(settings) {
+  return {
+    ...STATIC_CONFIG,
+    excludedIssueIds: parseExcludedIssueIds(settings.excludedIssueIdsText),
+    activityOverrides: parseActivityOverrides(settings.activityOverridesText),
+  };
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (!raw) {
+      return createEmptySettings();
+    }
+
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") {
+      return createEmptySettings();
+    }
+
+    return {
+      excludedIssueIdsText:
+        typeof parsed.excludedIssueIdsText === "string"
+          ? parsed.excludedIssueIdsText
+          : "",
+      activityOverridesText:
+        typeof parsed.activityOverridesText === "string"
+          ? parsed.activityOverridesText
+          : "",
+    };
+  } catch {
+    return createEmptySettings();
+  }
+}
+
+function saveSettings(settings) {
+  try {
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+  } catch {
+    // Ignore storage failures so processing still works.
+  }
+}
+
+function syncSettingsInputs() {
+  if (excludedIssueIdsInput) {
+    excludedIssueIdsInput.value = state.settings.excludedIssueIdsText;
+  }
+  if (activityOverridesInput) {
+    activityOverridesInput.value = state.settings.activityOverridesText;
+  }
+}
+
+function persistSettingsFromInputs() {
+  state.settings = {
+    excludedIssueIdsText: excludedIssueIdsInput ? excludedIssueIdsInput.value : "",
+    activityOverridesText: activityOverridesInput ? activityOverridesInput.value : "",
+  };
+  state.config = buildConfig(state.settings);
+  saveSettings(state.settings);
+}
+
+function clearSavedSettings() {
+  state.settings = createEmptySettings();
+  state.config = buildConfig(state.settings);
+  syncSettingsInputs();
+  try {
+    localStorage.removeItem(SETTINGS_STORAGE_KEY);
+  } catch {
+    // Ignore storage failures so processing still works.
+  }
+}
+
+state.config = buildConfig(state.settings);
+syncSettingsInputs();
 
 function parseIntValue(value) {
   const text = normalizeText(value);
@@ -232,23 +368,23 @@ function durationSeconds(row) {
   return 0;
 }
 
-function resolveProjectName(row) {
+function resolveProjectName(row, config = state.config) {
   let rawProject = firstNonEmpty(row, SOURCE_COLUMNS.project_name);
   if (!rawProject) {
     rawProject = firstNonEmpty(row, SOURCE_COLUMNS.project_key);
   }
-  return CONFIG.projectNameOverrides[rawProject] || rawProject;
+  return config.projectNameOverrides[rawProject] || rawProject;
 }
 
-function resolveCommentWorkType(row) {
+function resolveCommentWorkType(row, config = state.config) {
   const sourceType = compactText(firstNonEmpty(row, SOURCE_COLUMNS.issue_type));
-  return CONFIG.commentWorkTypeMap[sourceType] || "";
+  return config.commentWorkTypeMap[sourceType] || "";
 }
 
-function resolveExportType(row) {
-  const issueKey = firstNonEmpty(row, SOURCE_COLUMNS.issue_key);
+function resolveExportType(row, config = state.config) {
+  const issueKey = normalizeIssueKey(firstNonEmpty(row, SOURCE_COLUMNS.issue_key));
   if (issueKey) {
-    const override = CONFIG.activityOverrides[issueKey];
+    const override = config.activityOverrides[issueKey];
     if (override) {
       return normalizeText(override);
     }
@@ -259,7 +395,7 @@ function resolveExportType(row) {
     return "";
   }
 
-  for (const typeLabel of CONFIG.typeLabels) {
+  for (const typeLabel of config.typeLabels) {
     if (labelText.includes(compactText(typeLabel))) {
       return typeLabel;
     }
@@ -389,32 +525,33 @@ async function readRowsFromFile(file) {
   return rowsFromWorkbook(workbook);
 }
 
-function aggregateWorklogs(rows) {
+function aggregateWorklogs(rows, config = state.config) {
   const aggregates = new Map();
 
   for (const row of rows) {
     const issueKey = firstNonEmpty(row, SOURCE_COLUMNS.issue_key);
+    const normalizedIssueKey = normalizeIssueKey(issueKey);
     const startDate = parseDate(firstNonEmpty(row, SOURCE_COLUMNS.start_date));
     if (!issueKey || !startDate) {
       continue;
     }
 
-    if (CONFIG.excludedIssueIds.has(issueKey)) {
+    if (config.excludedIssueIds.has(normalizedIssueKey)) {
       continue;
     }
 
     const author = firstNonEmpty(row, SOURCE_COLUMNS.author);
     const authorId = firstNonEmpty(row, SOURCE_COLUMNS.author_id);
     const projectKey = firstNonEmpty(row, SOURCE_COLUMNS.project_key);
-    const projectName = resolveProjectName(row);
+    const projectName = resolveProjectName(row, config);
     const parentKey = firstNonEmpty(row, SOURCE_COLUMNS.parent_key);
-    const workType = resolveCommentWorkType(row);
-    const exportType = resolveExportType(row);
+    const workType = resolveCommentWorkType(row, config);
+    const exportType = resolveExportType(row, config);
 
     const key = JSON.stringify([
       author,
       authorId,
-      issueKey,
+      normalizedIssueKey,
       dateKey(startDate),
       workType,
       exportType,
@@ -564,8 +701,9 @@ async function processSelection() {
   setStatus("Processing file...");
 
   try {
+    const config = state.config;
     const sourceRows = await readRowsFromFile(file);
-    const outputRows = aggregateWorklogs(sourceRows);
+    const outputRows = aggregateWorklogs(sourceRows, config);
 
     state.outputRows = outputRows;
     state.csvText = rowsToCsv(outputRows);
@@ -600,6 +738,12 @@ downloadBtn.addEventListener("click", () => {
   downloadText(state.csvText, "tims-import.csv");
 });
 clearBtn.addEventListener("click", clearSelection);
+excludedIssueIdsInput.addEventListener("input", persistSettingsFromInputs);
+activityOverridesInput.addEventListener("input", persistSettingsFromInputs);
+resetSettingsBtn.addEventListener("click", () => {
+  clearSavedSettings();
+  setStatus("Saved settings cleared.", "ok");
+});
 
 if (!window.XLSX) {
   setStatus("SheetJS is still loading. If this stays on screen, reload with internet access.", "error");
