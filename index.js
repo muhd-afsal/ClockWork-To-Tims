@@ -76,12 +76,15 @@ const state = {
 const fileInput = document.getElementById("file-input");
 const processBtn = document.getElementById("process-btn");
 const downloadBtn = document.getElementById("download-btn");
+const settingsBtn = document.getElementById("settings-btn");
 const clearBtn = document.getElementById("clear-btn");
 const excludedIssueIdsInput = document.getElementById("excluded-issue-ids");
 const activityOverridesInput = document.getElementById("activity-overrides");
 const clearExcludedBtn = document.getElementById("clear-excluded-btn");
 const clearOverridesBtn = document.getElementById("clear-overrides-btn");
 const resetSettingsBtn = document.getElementById("settings-reset-btn");
+const settingsDialog = document.getElementById("settings-dialog");
+const settingsCloseBtn = document.getElementById("settings-close-btn");
 const confirmDialog = document.getElementById("confirm-dialog");
 const confirmTitle = document.getElementById("confirm-title");
 const confirmMessage = document.getElementById("confirm-message");
@@ -93,6 +96,10 @@ const status = document.getElementById("status");
 const settingsStatus = document.getElementById("settings-status");
 const confirmState = {
   resolve: null,
+  previousFocus: null,
+};
+
+const settingsState = {
   previousFocus: null,
 };
 
@@ -276,6 +283,10 @@ function supportsDialog() {
   return confirmDialog && typeof confirmDialog.showModal === "function";
 }
 
+function supportsSettingsDialog() {
+  return settingsDialog && typeof settingsDialog.showModal === "function";
+}
+
 function closeConfirmDialog(result) {
   if (supportsDialog() && confirmDialog.open) {
     confirmDialog.close();
@@ -322,6 +333,42 @@ function openConfirmDialog({
     window.requestAnimationFrame(() => {
       confirmCancelBtn.focus();
     });
+  });
+}
+
+function closeSettingsDialog() {
+  if (supportsSettingsDialog() && settingsDialog.open) {
+    settingsDialog.close();
+  }
+
+  if (settingsState.previousFocus && typeof settingsState.previousFocus.focus === "function") {
+    settingsState.previousFocus.focus();
+  }
+  settingsState.previousFocus = null;
+}
+
+function openSettingsDialog() {
+  if (!supportsSettingsDialog()) {
+    return;
+  }
+
+  syncSettingsInputs();
+
+  if (settingsDialog.open) {
+    settingsDialog.close();
+  }
+
+  settingsState.previousFocus = document.activeElement instanceof HTMLElement
+    ? document.activeElement
+    : null;
+
+  settingsDialog.showModal();
+  window.requestAnimationFrame(() => {
+    if (excludedIssueIdsInput) {
+      excludedIssueIdsInput.focus();
+    } else if (settingsCloseBtn) {
+      settingsCloseBtn.focus();
+    }
   });
 }
 
@@ -830,6 +877,9 @@ async function processSelection() {
 
 fileInput.addEventListener("change", handleFileChange);
 processBtn.addEventListener("click", processSelection);
+if (settingsBtn) {
+  settingsBtn.addEventListener("click", openSettingsDialog);
+}
 downloadBtn.addEventListener("click", () => {
   if (!state.csvText) {
     setStatus("There is no CSV to download yet.", "error");
@@ -888,6 +938,10 @@ confirmOkBtn.addEventListener("click", () => {
   closeConfirmDialog(true);
 });
 
+if (settingsCloseBtn) {
+  settingsCloseBtn.addEventListener("click", closeSettingsDialog);
+}
+
 if (confirmDialog) {
   confirmDialog.addEventListener("cancel", (event) => {
     event.preventDefault();
@@ -897,6 +951,19 @@ if (confirmDialog) {
   confirmDialog.addEventListener("click", (event) => {
     if (event.target === confirmDialog) {
       closeConfirmDialog(false);
+    }
+  });
+}
+
+if (settingsDialog) {
+  settingsDialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeSettingsDialog();
+  });
+
+  settingsDialog.addEventListener("click", (event) => {
+    if (event.target === settingsDialog) {
+      closeSettingsDialog();
     }
   });
 }

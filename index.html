@@ -26,6 +26,7 @@
         <div class="actions">
           <button id="process-btn" class="primary" type="button">Process file</button>
           <button id="download-btn" class="secondary" type="button" disabled>Download CSV</button>
+          <button id="settings-btn" class="secondary" type="button" aria-haspopup="dialog" aria-controls="settings-dialog">Settings</button>
           <button id="clear-btn" class="ghost" type="button">Clear</button>
         </div>
 
@@ -34,16 +35,31 @@
       </div>
     </section>
 
-    <section class="card settings">
+    <section class="card preview">
+      <div class="preview-head">
+        <div>
+          <h2>Preview</h2>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="preview">
+        <div class="empty">Run the parser to see output here.</div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+    <section class="card settings settings-card">
       <div class="section-head">
         <div>
           <p class="eyebrow">Settings</p>
-          <h2>Saved in this browser</h2>
+          <h2 id="settings-title">Saved in this browser</h2>
           <p class="muted">These values are read from and written to <code>localStorage</code>.</p>
         </div>
 
         <div class="actions settings-actions">
           <button id="settings-reset-btn" class="secondary" type="button">Clear all settings</button>
+          <button id="settings-close-btn" class="secondary" type="button">Close</button>
         </div>
       </div>
 
@@ -73,19 +89,7 @@
 
       <p class="settings-status" id="settings-status" aria-live="polite"></p>
     </section>
-
-    <section class="card preview">
-      <div class="preview-head">
-        <div>
-          <h2>Preview</h2>
-        </div>
-      </div>
-
-      <div class="table-wrap" id="preview">
-        <div class="empty">Run the parser to see output here.</div>
-      </div>
-    </section>
-  </main>
+  </dialog>
 
   <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
     <div class="confirm-card">
