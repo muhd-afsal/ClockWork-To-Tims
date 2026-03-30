@@ -1,16 +1,18 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TIMS CSV Parser</title>
+  <title>ClockWork Excel To Tims CSV</title>
   <link rel="stylesheet" href="index.css">
 </head>
+
 <body>
   <main class="app">
     <section class="card">
       <p class="eyebrow">TIMS CSV Parser</p>
-      <h1>Convert one Excel worklog file to CSV</h1>
+      <h1>Covert ClockWork Excel To Tims CSV</h1>
       <p class="subtitle">
         Pick a single <code>.xlsx</code> file, process it in the browser, and download the converted CSV.
       </p>
@@ -48,14 +50,18 @@
       <div class="settings-grid">
         <div class="field">
           <label for="excluded-issue-ids">Excluded issue IDs</label>
-          <textarea id="excluded-issue-ids" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="ISSUE-123&#10;ISSUE-456"></textarea>
-          <p class="help">Leave blank to disable exclusions. You can also use one key per line, commas, or a JSON array.</p>
+          <textarea id="excluded-issue-ids" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off"
+            placeholder="ISSUE-123&#10;ISSUE-456"></textarea>
+          <p class="help">Leave blank to disable exclusions. You can also use one key per line, commas, or a JSON array.
+          </p>
         </div>
 
         <div class="field">
           <label for="activity-overrides">Activity overrides</label>
-          <textarea id="activity-overrides" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="ISSUE-123 = Meetings"></textarea>
-          <p class="help">Leave blank if you do not need overrides. Use <code>ISSUE-123 = Type</code> or a JSON object.</p>
+          <textarea id="activity-overrides" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off"
+            placeholder="ISSUE-123 = Meetings&#10;ISSUE-456 = Coding"></textarea>
+          <p class="help">Leave blank if you do not need overrides. Use <code>ISSUE-123 = Type</code> or a JSON object.
+          </p>
         </div>
       </div>
     </section>
@@ -77,4 +83,5 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
   <script src="index.js" defer></script>
 </body>
+
 </html>

@@ -30,7 +30,7 @@ body {
 }
 
 .app {
-  width: min(960px, calc(100% - 24px));
+  width: min(1240px, calc(100% - 24px));
   margin: 0 auto;
   padding: 24px 0 36px;
   display: grid;
@@ -202,7 +202,12 @@ button:disabled {
 .settings-grid {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.settings textarea {
+  height: clamp(220px, 28vh, 300px);
 }
 
 .help {
@@ -282,5 +287,11 @@ code {
 
   button {
     width: 100%;
+  }
+}
+
+@media (max-width: 920px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
   }
 }
