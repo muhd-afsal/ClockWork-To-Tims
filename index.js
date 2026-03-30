@@ -42,11 +42,19 @@ const STATIC_CONFIG = {
     bug: "Bug",
   },
   typeLabels: [
-    "Coding",
-    "Meeting",
-    "Documentation",
     "Analysis",
+    "Code Review",
+    "Coding",
     "Design",
+    "Developer Testing",
+    "Documentation",
+    "Meetings",
+    "Trainings",
+    "Planning",
+    "Requirement Analysis",
+    "Site Support",
+    "Test Case Design",
+    "Testing",
   ],
 };
 
