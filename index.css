@@ -242,6 +242,20 @@ button:disabled {
   align-items: center;
 }
 
+.settings-status {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--muted);
+}
+
+.settings-status.error {
+  color: #fecaca;
+}
+
+.settings-status.ok {
+  color: #bbf7d0;
+}
+
 .table-wrap {
   overflow: auto;
   border: 1px solid rgba(148, 163, 184, 0.16);

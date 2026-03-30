@@ -90,6 +90,7 @@ const confirmOkBtn = document.getElementById("confirm-ok-btn");
 const selectedFile = document.getElementById("selected-file");
 const preview = document.getElementById("preview");
 const status = document.getElementById("status");
+const settingsStatus = document.getElementById("settings-status");
 const confirmState = {
   resolve: null,
   previousFocus: null,
@@ -336,6 +337,7 @@ function syncSettingsInputs() {
 function persistSettingsFromInputs() {
   state.settings = readSettingsFromInputs();
   persistSettingsState();
+  setSettingsStatus("");
 }
 
 function clearSavedSettings() {
@@ -520,6 +522,15 @@ function rowsToCsv(rows) {
 function setStatus(message, kind = "") {
   status.textContent = message;
   status.className = `status${kind ? ` ${kind}` : ""}`;
+}
+
+function setSettingsStatus(message, kind = "") {
+  if (!settingsStatus) {
+    return;
+  }
+
+  settingsStatus.textContent = message;
+  settingsStatus.className = `settings-status${kind ? ` ${kind}` : ""}`;
 }
 
 function setSelectedFileName(name) {
@@ -850,7 +861,7 @@ clearExcludedBtn.addEventListener("click", () => {
       return;
     }
     clearSettingsField("excludedIssueIdsText", excludedIssueIdsInput);
-    setStatus("Excluded issue IDs cleared.", "ok");
+    setSettingsStatus("Excluded issue IDs cleared.", "ok");
   });
 });
 clearOverridesBtn.addEventListener("click", () => {
@@ -863,7 +874,7 @@ clearOverridesBtn.addEventListener("click", () => {
       return;
     }
     clearSettingsField("activityOverridesText", activityOverridesInput);
-    setStatus("Activity overrides cleared.", "ok");
+    setSettingsStatus("Activity overrides cleared.", "ok");
   });
 });
 resetSettingsBtn.addEventListener("click", () => {
@@ -876,7 +887,7 @@ resetSettingsBtn.addEventListener("click", () => {
       return;
     }
     clearSavedSettings();
-    setStatus("All saved settings cleared.", "ok");
+    setSettingsStatus("All saved settings cleared.", "ok");
   });
 });
 
