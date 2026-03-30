@@ -277,6 +277,7 @@ td {
   text-align: left;
   vertical-align: top;
   font-size: 0.92rem;
+  white-space: nowrap;
 }
 
 th {

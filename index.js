@@ -547,9 +547,8 @@ function renderPreview(rows) {
     return;
   }
 
-  const previewRows = rows.slice(0, 25);
   const headCells = OUTPUT_HEADER.map((header) => `<th>${escapeHtml(header)}</th>`).join("");
-  const bodyRows = previewRows.map((row) => {
+  const bodyRows = rows.map((row) => {
     const cells = OUTPUT_HEADER.map((header) => `<td>${escapeHtml(row[header])}</td>`).join("");
     return `<tr>${cells}</tr>`;
   }).join("");
@@ -682,8 +681,6 @@ function aggregateWorklogs(rows, config = state.config) {
         week: weekLabel(startDate),
         workType,
         exportType,
-        comments: [],
-        commentSeen: new Set(),
         project: projectName || projectKey,
         parentId: normalizeText(parentKey),
         parentTitle: firstNonEmpty(row, SOURCE_COLUMNS.parent_summary),
@@ -720,20 +717,12 @@ function aggregateWorklogs(rows, config = state.config) {
     if (!aggregate.exportType) {
       aggregate.exportType = exportType;
     }
-
-    const comment = firstNonEmpty(row, SOURCE_COLUMNS.comment);
-    if (comment && !aggregate.commentSeen.has(comment)) {
-      aggregate.commentSeen.add(comment);
-      aggregate.comments.push(comment);
-    }
   }
 
   const outputRows = [];
   for (const aggregate of aggregates.values()) {
-    const comments = aggregate.comments.join(" | ");
     const minutes = aggregate.seconds ? String(roundHalfEven(aggregate.seconds / 60)) : "0";
     const workType = normalizeText(aggregate.workType).toUpperCase();
-    const commentText = workType && comments ? `${workType}: ${comments}` : (workType || comments);
 
     outputRows.push({
       Minutes: minutes,
@@ -744,7 +733,7 @@ function aggregateWorklogs(rows, config = state.config) {
       Date: normalizeText(aggregate.date),
       Week: normalizeText(aggregate.week),
       Type: normalizeText(aggregate.exportType),
-      Comment: commentText,
+      Comment: workType,
       Project: normalizeText(aggregate.project),
       "Parent Id": normalizeText(aggregate.parentId),
       "Parent Title": normalizeText(aggregate.parentTitle),
