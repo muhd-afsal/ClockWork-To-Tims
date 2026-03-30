@@ -179,6 +179,12 @@ button:disabled {
   border: 1px solid var(--line);
 }
 
+.danger {
+  background: rgba(251, 113, 133, 0.14);
+  color: #fecdd3;
+  border: 1px solid rgba(251, 113, 133, 0.26);
+}
+
 .ghost {
   background: rgba(251, 113, 133, 0.12);
   color: #fecdd3;
@@ -285,6 +291,43 @@ code {
   color: #dce7f4;
 }
 
+.confirm-dialog {
+  width: min(420px, calc(100vw - 24px));
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.confirm-dialog::backdrop {
+  background: rgba(2, 6, 23, 0.58);
+}
+
+.confirm-card {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: #111a2f;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.confirm-message {
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
 @media (max-width: 640px) {
   .app {
     width: min(100% - 14px, 960px);
@@ -311,6 +354,19 @@ code {
 
   .field-clear {
     width: auto;
+  }
+
+  .confirm-card {
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .confirm-actions {
+    flex-direction: column;
+  }
+
+  .confirm-actions button {
+    width: 100%;
   }
 }
 

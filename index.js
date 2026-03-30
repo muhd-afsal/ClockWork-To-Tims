@@ -82,9 +82,18 @@ const activityOverridesInput = document.getElementById("activity-overrides");
 const clearExcludedBtn = document.getElementById("clear-excluded-btn");
 const clearOverridesBtn = document.getElementById("clear-overrides-btn");
 const resetSettingsBtn = document.getElementById("settings-reset-btn");
+const confirmDialog = document.getElementById("confirm-dialog");
+const confirmTitle = document.getElementById("confirm-title");
+const confirmMessage = document.getElementById("confirm-message");
+const confirmCancelBtn = document.getElementById("confirm-cancel-btn");
+const confirmOkBtn = document.getElementById("confirm-ok-btn");
 const selectedFile = document.getElementById("selected-file");
 const preview = document.getElementById("preview");
 const status = document.getElementById("status");
+const confirmState = {
+  resolve: null,
+  previousFocus: null,
+};
 
 function normalizeText(value) {
   if (value === null || value === undefined) {
@@ -262,6 +271,59 @@ function persistSettingsState() {
   }
 }
 
+function supportsDialog() {
+  return confirmDialog && typeof confirmDialog.showModal === "function";
+}
+
+function closeConfirmDialog(result) {
+  if (supportsDialog() && confirmDialog.open) {
+    confirmDialog.close();
+  }
+
+  const resolve = confirmState.resolve;
+  confirmState.resolve = null;
+
+  if (confirmState.previousFocus && typeof confirmState.previousFocus.focus === "function") {
+    confirmState.previousFocus.focus();
+  }
+  confirmState.previousFocus = null;
+
+  if (resolve) {
+    resolve(Boolean(result));
+  }
+}
+
+function openConfirmDialog({
+  title,
+  message,
+  confirmLabel = "Confirm",
+}) {
+  if (!supportsDialog()) {
+    return Promise.resolve(window.confirm(`${title}\n\n${message}`));
+  }
+
+  if (confirmDialog.open) {
+    closeConfirmDialog(false);
+  }
+
+  confirmTitle.textContent = title;
+  confirmMessage.textContent = message;
+  confirmOkBtn.textContent = confirmLabel;
+  confirmOkBtn.className = "danger";
+
+  confirmState.previousFocus = document.activeElement instanceof HTMLElement
+    ? document.activeElement
+    : null;
+
+  return new Promise((resolve) => {
+    confirmState.resolve = resolve;
+    confirmDialog.showModal();
+    window.requestAnimationFrame(() => {
+      confirmCancelBtn.focus();
+    });
+  });
+}
+
 function syncSettingsInputs() {
   if (excludedIssueIdsInput) {
     excludedIssueIdsInput.value = state.settings.excludedIssueIdsText;
@@ -282,12 +344,7 @@ function clearSavedSettings() {
   persistSettingsState();
 }
 
-function clearSettingsField(fieldName, inputElement, confirmationMessage, successMessage) {
-  const confirmed = window.confirm(confirmationMessage);
-  if (!confirmed) {
-    return;
-  }
-
+function clearSettingsField(fieldName, inputElement) {
   state.settings = readSettingsFromInputs();
   state.settings[fieldName] = "";
 
@@ -296,7 +353,6 @@ function clearSettingsField(fieldName, inputElement, confirmationMessage, succes
   }
 
   persistSettingsState();
-  setStatus(successMessage, "ok");
 }
 
 state.config = buildConfig(state.settings);
@@ -785,31 +841,65 @@ clearBtn.addEventListener("click", clearSelection);
 excludedIssueIdsInput.addEventListener("input", persistSettingsFromInputs);
 activityOverridesInput.addEventListener("input", persistSettingsFromInputs);
 clearExcludedBtn.addEventListener("click", () => {
-  clearSettingsField(
-    "excludedIssueIdsText",
-    excludedIssueIdsInput,
-    "Clear excluded issue IDs? This will remove the saved value from this browser.",
-    "Excluded issue IDs cleared."
-  );
+  openConfirmDialog({
+    title: "Clear excluded issue IDs?",
+    message: "This will remove the saved excluded issue IDs from this browser.",
+    confirmLabel: "Clear IDs",
+  }).then((confirmed) => {
+    if (!confirmed) {
+      return;
+    }
+    clearSettingsField("excludedIssueIdsText", excludedIssueIdsInput);
+    setStatus("Excluded issue IDs cleared.", "ok");
+  });
 });
 clearOverridesBtn.addEventListener("click", () => {
-  clearSettingsField(
-    "activityOverridesText",
-    activityOverridesInput,
-    "Clear activity overrides? This will remove the saved value from this browser.",
-    "Activity overrides cleared."
-  );
+  openConfirmDialog({
+    title: "Clear activity overrides?",
+    message: "This will remove the saved activity overrides from this browser.",
+    confirmLabel: "Clear overrides",
+  }).then((confirmed) => {
+    if (!confirmed) {
+      return;
+    }
+    clearSettingsField("activityOverridesText", activityOverridesInput);
+    setStatus("Activity overrides cleared.", "ok");
+  });
 });
 resetSettingsBtn.addEventListener("click", () => {
-  const confirmed = window.confirm(
-    "Clear all saved settings? This will remove both excluded issue IDs and activity overrides stored in this browser."
-  );
-  if (!confirmed) {
-    return;
-  }
-  clearSavedSettings();
-  setStatus("All saved settings cleared.", "ok");
+  openConfirmDialog({
+    title: "Clear all saved settings?",
+    message: "This will remove both excluded issue IDs and activity overrides stored in this browser.",
+    confirmLabel: "Clear all",
+  }).then((confirmed) => {
+    if (!confirmed) {
+      return;
+    }
+    clearSavedSettings();
+    setStatus("All saved settings cleared.", "ok");
+  });
 });
+
+confirmCancelBtn.addEventListener("click", () => {
+  closeConfirmDialog(false);
+});
+
+confirmOkBtn.addEventListener("click", () => {
+  closeConfirmDialog(true);
+});
+
+if (confirmDialog) {
+  confirmDialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeConfirmDialog(false);
+  });
+
+  confirmDialog.addEventListener("click", (event) => {
+    if (event.target === confirmDialog) {
+      closeConfirmDialog(false);
+    }
+  });
+}
 
 if (!window.XLSX) {
   setStatus("SheetJS is still loading. If this stays on screen, reload with internet access.", "error");

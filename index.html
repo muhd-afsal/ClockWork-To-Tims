@@ -86,6 +86,17 @@
     </section>
   </main>
 
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="confirm-card">
+      <h2 id="confirm-title">Clear saved settings?</h2>
+      <p class="confirm-message" id="confirm-message">This will remove saved values from this browser.</p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel-btn" class="secondary" type="button">Cancel</button>
+        <button id="confirm-ok-btn" class="danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
   <script src="index.js" defer></script>
 </body>
